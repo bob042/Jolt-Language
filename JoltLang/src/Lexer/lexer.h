@@ -7,9 +7,17 @@
 #include <variant>
 #include <cctype>
 #include <stdexcept>
+#include <unordered_map>
 
 #include "TokenTypes/tokens.h"
 #include "../LangError/LangError.h"
+
+inline const std::unordered_map<std::string, TokenType> keywords = {
+	{ "using", TokenType::Using },
+	{ "def", TokenType::Def },
+	{ "return", TokenType::Return },
+	{ "int", TokenType::Int }
+};
 
 // Creates a token and returns it
 inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, std::variant<std::monostate,
@@ -17,7 +25,6 @@ inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, st
 
 	Token t(type, errLex, lexeme, value, line, column);
 	return t;
-
 }
 
 // Assigns the corret token value based on the TokenType
@@ -26,6 +33,9 @@ inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, st
 inline void assignCorretTokenValue(Token& t) {
 	switch (t.type) {
 	case TokenType::Invalid:
+		t.value = t.lexeme;
+		break;
+	case TokenType::Ident:
 		t.value = t.lexeme;
 		break;
 	case TokenType::IntLiteral:
@@ -108,6 +118,19 @@ public:
 			type = TokenType::IntLiteral;
 			while (std::isdigit(static_cast<unsigned char>(peek()))) {
 				lexeme += advance();
+			}
+		}
+		else if (std::isalpha(static_cast<unsigned char>(cht)) || cht == '_') {
+			while (std::isalnum(static_cast<unsigned char>(peek())) || peek() == '_') {
+				lexeme += advance();
+			}
+
+			type = TokenType::Ident;
+
+			auto it = keywords.find(lexeme);
+			if (it != keywords.end()) {
+				type = it->second;
+				t.value = lexeme;
 			}
 		}
 		else {
