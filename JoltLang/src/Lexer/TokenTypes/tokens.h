@@ -19,6 +19,11 @@ enum class TokenType {
     Invalid
 };
 
+// This class is responsible for the errors treatment
+enum class LexError {
+    None, UnexpectedChar, IntOutOfRange  
+};
+
 // Returns the TokenType as a string
 // Pass the TokenType not the Token
 inline std::string tokenTypeToString(const TokenType type) {
@@ -54,7 +59,8 @@ inline std::string tokenTypeToString(const TokenType type) {
 
 struct Token {
 	TokenType type;
-	std::string lexeme;
+    LexError errType = LexError::None; // This is default NONE, so if your token hasn't any error, you don't need to manually set to NONE.
+	std::string lexeme; // lael lexeme é o conteúdo puro ok
 	std::variant<std::monostate, std::string, int64_t> value;
 	int line;
 	int column;

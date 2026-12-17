@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="SimpleCodeLangTWO/SimpleCodeLangTWO.vcxproj" />
+  <Project Path="JoltLang/JoltLang.vcxproj" Id="8a765535-2c05-4643-827a-d56d8c0548e6" />
 </Solution>

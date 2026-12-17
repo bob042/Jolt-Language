@@ -22,7 +22,7 @@
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{8a765535-2c05-4643-827a-d56d8c0548e6}</ProjectGuid>
-    <RootNamespace>SimpleCodeLangTWO</RootNamespace>
+    <RootNamespace>JoltLang</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />

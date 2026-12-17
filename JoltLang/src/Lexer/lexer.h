@@ -9,12 +9,13 @@
 #include <stdexcept>
 
 #include "TokenTypes/tokens.h"
+#include "../LangError/LangError.h"
 
 // Creates a token and returns it
-inline Token createToken(TokenType type, std::string lexeme, std::variant<std::monostate,
+inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, std::variant<std::monostate,
 	std::string, int64_t> value, int line, int column) {
 
-	Token t(type, lexeme, value, line, column);
+	Token t(type, errLex, lexeme, value, line, column);
 	return t;
 
 }
@@ -34,6 +35,7 @@ inline void assignCorretTokenValue(Token& t) {
 		catch (const std::out_of_range&) {
 			t.value = t.lexeme;
 			t.type = TokenType::Invalid;
+			t.errType = LexError::IntOutOfRange;
 		}
 		break;
 	default:
@@ -98,7 +100,9 @@ public:
 
 		char cht = advance();
 		std::string lexeme(1, cht);
-		TokenType type;
+
+		TokenType type = TokenType::Invalid;
+		LexError errLex = LexError::None;
 
 		if (std::isdigit(static_cast<unsigned char>(cht))) {
 			type = TokenType::IntLiteral;
@@ -124,14 +128,14 @@ public:
 				}
 				type = TokenType::Minus;
 				break;
-			default: type = TokenType::Invalid;
+			default: type = TokenType::Invalid; errLex = LexError::UnexpectedChar;
 			}
 		}
 
-		// TODO: Adicionar melhor tratamento do Value dependendo do TokenType
 		fillTokenWithBasicInfo(t, line, col);
 		t.type = type;
 		t.lexeme = lexeme;
+		t.errType = errLex;
 
 		assignCorretTokenValue(t);
 

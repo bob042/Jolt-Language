@@ -1,8 +1,10 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 
 #include "src/Lexer/lexer.h"
 #include "src/Lexer/TokenTypes/tokens.h"
+#include "src/LangError/LangError.h"
 
 std::string valueToString(const Token& t) {
     return std::visit([](const auto& v) -> std::string {
@@ -20,16 +22,28 @@ std::string valueToString(const Token& t) {
 }
 
 int main() {
-	Lexer lexer("50 * 10");
+    try {
+        Lexer lexer("10 * 20 @ 30");
 
-	while (!lexer.atEnd()) {
-		int line = lexer.line(), column = lexer.column();
-		Token t = lexer.nextToken();
-        TokenType type = t.type;
+        while (true) {
+            int oldLine = lexer.line(), oldColumn = lexer.column();
+            Token t = lexer.nextToken();
+            TokenType type = t.type;
 
-        std::cout << t.lexeme << " - " << valueToString(t) << " - " << tokenTypeToString(type) << '\n';
+            if (t.errType != LexError::None) {
+                throw LangError(lexErrorToString(t.errType), t.line, t.column);
+                break;
+            }
 
-	}
+            std::cout << t.lexeme << " - " << valueToString(t) << " - " << tokenTypeToString(type) << '\n';
+
+            if (t.type == TokenType::EndOfFile) break;
+        }
+    }
+    catch (const LangError& e) {
+        std::cerr << "main.jt: " << e.line() << ":" << e.column() << ": gave an error: " << e.what();
+        return 1;
+    }
 
 	return 0;
 }
