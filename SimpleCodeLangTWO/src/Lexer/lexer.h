@@ -1,0 +1,151 @@
+#ifndef LEXER_H
+#define LEXER_H
+
+#include <string>
+#include <iostream>
+#include <cstdint>
+#include <variant>
+#include <cctype>
+#include <stdexcept>
+
+#include "TokenTypes/tokens.h"
+
+// Creates a token and returns it
+inline Token createToken(TokenType type, std::string lexeme, std::variant<std::monostate,
+	std::string, int64_t> value, int line, int column) {
+
+	Token t(type, lexeme, value, line, column);
+	return t;
+
+}
+
+// Assigns the corret token value based on the TokenType
+// Correct use:
+// First assign the lexeme to the Token, then call this function.
+inline void assignCorretTokenValue(Token& t) {
+	switch (t.type) {
+	case TokenType::Invalid:
+		t.value = t.lexeme;
+		break;
+	case TokenType::IntLiteral:
+		try {
+			t.value = std::stoll(t.lexeme);
+		}
+		catch (const std::out_of_range&) {
+			t.value = t.lexeme;
+			t.type = TokenType::Invalid;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+class Lexer {
+public:
+	explicit Lexer(std::string source) {
+		src_ = std::move(source);
+	}
+
+	char peek() const { return pos_ < src_.size() ? src_[pos_] : '\n'; }
+
+	char advance() {
+		char c = src_[pos_++];
+		if (c == '\n') {
+			line_ += 1;
+			column_ = 1;
+		}
+		else {
+			column_ += 1;
+		}
+		return c;
+	}
+
+	char getChar() {
+		return src_[pos_];
+	}
+
+	// Fills the line and col token param
+	void fillTokenWithBasicInfo(Token &t, int line, int col) {
+		t.line = line;
+		t.column = col;
+	}
+
+	Token nextToken() {
+		Token t;
+
+		// Pula espaços ou fim de linha/quebra de linha
+		while (peek() == '\n' || peek() == ' ' || peek() == '\r' || peek() == '\t') {
+			if (pos_ >= src_.size()) {
+				break;
+			}
+
+			advance();
+		}
+
+		// retorna o Token EOF se estiver no fim do arquivo
+		if (atEnd()) {
+			t.column = column_;
+			t.line = line_;
+			t.type = TokenType::EndOfFile;
+			t.lexeme = "";
+
+			return t;
+		}
+
+		int col = column_;
+		int line = line_;
+
+		char cht = advance();
+		std::string lexeme(1, cht);
+		TokenType type;
+
+		if (std::isdigit(static_cast<unsigned char>(cht))) {
+			type = TokenType::IntLiteral;
+			while (std::isdigit(static_cast<unsigned char>(peek()))) {
+				lexeme += advance();
+			}
+		}
+		else {
+			switch (cht) {
+			case '(':type = TokenType::LParen; break;
+			case ')':type = TokenType::RParen; break;
+			case '{':type = TokenType::LBrace; break;
+			case '}':type = TokenType::RBrace; break;
+			case ';':type = TokenType::Semicolon; break;
+			case ',':type = TokenType::Comma; break;
+			case '*':type = TokenType::Star; break;
+			case '-':
+				if (peek() == '>') {
+					type = TokenType::Arrow;
+					lexeme += '>';
+					advance();
+					break;
+				}
+				type = TokenType::Minus;
+				break;
+			default: type = TokenType::Invalid;
+			}
+		}
+
+		// TODO: Adicionar melhor tratamento do Value dependendo do TokenType
+		fillTokenWithBasicInfo(t, line, col);
+		t.type = type;
+		t.lexeme = lexeme;
+
+		assignCorretTokenValue(t);
+
+		return t;
+	}
+
+	int line() { return line_; }
+	int column() { return column_; }
+	bool atEnd() { return pos_ >= src_.size(); }
+private:
+	std::string src_;
+	int line_ = 1;
+	int column_ = 1;
+	size_t pos_ = 0;
+};
+
+#endif

@@ -1,8 +1,16 @@
+<<<<<<< HEAD
+# Visual Studio
+=======
+>>>>>>> d699594cdf443a8ff8cfd03bf3a42926ea941c01
 .vs/
 *.user
 *.suo
 *.vcxproj.user
 
+<<<<<<< HEAD
+# Saída de compilação
+=======
+>>>>>>> d699594cdf443a8ff8cfd03bf3a42926ea941c01
 x64/
 x86/
 Debug/
@@ -10,8 +18,16 @@ Release/
 bin/
 obj/
 
+<<<<<<< HEAD
+# Arquivos compilados
+=======
+>>>>>>> d699594cdf443a8ff8cfd03bf3a42926ea941c01
 *.exe
 *.obj
 *.pdb
 *.ilk
+<<<<<<< HEAD
 *.log
+=======
+*.log
+>>>>>>> d699594cdf443a8ff8cfd03bf3a42926ea941c01
