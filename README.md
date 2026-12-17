@@ -1,7 +1,7 @@
 # Jolt
 Jolt is a general-based programming language to help on your tasks
 
-Here is a example syntax:
+Here is an example:
 ```c#
 using "IOSystem"
 
