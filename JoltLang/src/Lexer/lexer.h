@@ -20,6 +20,7 @@ inline const std::unordered_map<std::string, TokenType> keywords = {
 };
 
 // Creates a token and returns it
+// It is not used by the lexer at this moment, maybe this will be useful?
 inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, std::variant<std::monostate,
 	std::string, int64_t> value, int line, int column) {
 
@@ -30,6 +31,8 @@ inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, st
 // Assigns the corret token value based on the TokenType
 // Correct use:
 // First assign the lexeme to the Token, then call this function.
+// Pay attention that if you are assigning a value to a string Token but didn't gave a strValue then it will
+// return a Invalid type and will give a unknown error
 inline void assignCorretTokenValue(Token& t, const std::string& strValue = "") {
 	switch (t.type) {
 	case TokenType::Invalid:
@@ -49,10 +52,6 @@ inline void assignCorretTokenValue(Token& t, const std::string& strValue = "") {
 		}
 		break;
 	case TokenType::String:
-		if (strValue.empty()) {
-			t.type = TokenType::Invalid;
-			break;
-		}
 		t.value = strValue;
 		break;
 	default:
@@ -60,6 +59,7 @@ inline void assignCorretTokenValue(Token& t, const std::string& strValue = "") {
 	}
 }
 
+// The lexer class. Is the heart of the lexer file, for it to work you need to initialize it with the Jolt source code
 class Lexer {
 public:
 	explicit Lexer(std::string source) {
@@ -122,6 +122,9 @@ public:
 		LexError errLex = LexError::None;
 		std::string strContent;
 
+		// I think everyone can understand this part, but the first if is for the numbers, second for the 
+		// main keywords ( def, main, etc ), the third if is for the strings and the else is for anything else,
+		// like {, (, comma, semicolons, etc
 		if (std::isdigit(static_cast<unsigned char>(cht))) {
 			type = TokenType::IntLiteral;
 			while (std::isdigit(static_cast<unsigned char>(peek()))) {
@@ -145,10 +148,23 @@ public:
 			type = TokenType::String;
 			while (peek() != '"' && !atEnd()) {
 				char c = advance();
-				strContent += c;
 				lexeme += c;
+				if (c == '\\') {
+					char next = advance();
+					lexeme += next;
+					switch (next) {
+					case 'n': strContent += "\n"; break;
+					case '\\': strContent += "\\"; break;
+					case '"': strContent += "\""; break;
+					case 't': strContent += "\t"; break;
+					}
+				}
+				else {
+					strContent += c;
+				}
 			}
-			lexeme += advance();
+			char next = advance();
+			if (next == '"') lexeme += next;
 		}
 		else {
 			switch (cht) {
