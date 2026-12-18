@@ -8,8 +8,10 @@ inline const char* lexErrorToString(LexError e) {
 	case LexError::None:           return "None";
 	case LexError::UnexpectedChar: return "unexpected character";
 	case LexError::IntOutOfRange:  return "too big integer; use signed 64-bits integers";
+	case LexError::UnterminatedString: return "unterminated string; did you forget to close the string?";
+	case LexError::InvalidEscape: return "invalid escape";
+		return "erro desconhecido";
 	}
-	return "erro desconhecido";
 }
 
 class LangError : public std::runtime_error {

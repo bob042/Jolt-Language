@@ -157,14 +157,20 @@ public:
 					case '\\': strContent += "\\"; break;
 					case '"': strContent += "\""; break;
 					case 't': strContent += "\t"; break;
+					default: errLex = LexError::InvalidEscape;
 					}
 				}
 				else {
 					strContent += c;
 				}
 			}
-			char next = advance();
-			if (next == '"') lexeme += next;
+			if (!atEnd() && peek() == '"') {
+				lexeme += advance();
+			}
+			else {
+				type = TokenType::Invalid;
+				errLex = LexError::UnterminatedString;
+			}
 		}
 		else {
 			switch (cht) {

@@ -21,7 +21,7 @@ enum class TokenType {
 
 // This class is responsible for the errors treatment
 enum class LexError {
-    None, UnexpectedChar, IntOutOfRange  
+    None, UnexpectedChar, IntOutOfRange, UnterminatedString, InvalidEscape
 };
 
 // Returns the TokenType as a string
