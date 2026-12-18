@@ -30,7 +30,7 @@ inline Token createToken(TokenType type, LexError errLex ,std::string lexeme, st
 // Assigns the corret token value based on the TokenType
 // Correct use:
 // First assign the lexeme to the Token, then call this function.
-inline void assignCorretTokenValue(Token& t) {
+inline void assignCorretTokenValue(Token& t, const std::string& strValue = "") {
 	switch (t.type) {
 	case TokenType::Invalid:
 		t.value = t.lexeme;
@@ -47,6 +47,13 @@ inline void assignCorretTokenValue(Token& t) {
 			t.type = TokenType::Invalid;
 			t.errType = LexError::IntOutOfRange;
 		}
+		break;
+	case TokenType::String:
+		if (strValue.empty()) {
+			t.type = TokenType::Invalid;
+			break;
+		}
+		t.value = strValue;
 		break;
 	default:
 		break;
@@ -113,6 +120,7 @@ public:
 
 		TokenType type = TokenType::Invalid;
 		LexError errLex = LexError::None;
+		std::string strContent;
 
 		if (std::isdigit(static_cast<unsigned char>(cht))) {
 			type = TokenType::IntLiteral;
@@ -132,6 +140,15 @@ public:
 				type = it->second;
 				t.value = lexeme;
 			}
+		}
+		else if (cht == '"') {
+			type = TokenType::String;
+			while (peek() != '"' && !atEnd()) {
+				char c = advance();
+				strContent += c;
+				lexeme += c;
+			}
+			lexeme += advance();
 		}
 		else {
 			switch (cht) {
@@ -160,7 +177,7 @@ public:
 		t.lexeme = lexeme;
 		t.errType = errLex;
 
-		assignCorretTokenValue(t);
+		assignCorretTokenValue(t, strContent);
 
 		return t;
 	}

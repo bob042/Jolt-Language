@@ -23,7 +23,7 @@ std::string valueToString(const Token& t) {
 
 int main() {
     try {
-        Lexer lexer("def main -> int { return 0; }");
+        Lexer lexer("\"Hello World!\" return");
 
         while (true) {
             int oldLine = lexer.line(), oldColumn = lexer.column();
