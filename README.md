@@ -12,4 +12,5 @@ def main() -> int {
 }
 ```
 
-Currently nothing is working
+## Want to compile or contibute and edit yourself?
+Download this repo as zip, then extract it and open the .slxn file ( you need to have Visual Studio installed )
