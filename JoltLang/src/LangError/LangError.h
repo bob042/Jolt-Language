@@ -10,7 +10,7 @@ inline const char* lexErrorToString(LexError e) {
 	case LexError::IntOutOfRange:      return "too big integer; use signed 64-bits integers";
 	case LexError::UnterminatedString: return "unterminated string; did you forget to close the string?";
 	case LexError::InvalidEscape:      return "invalid escape";
-	default:	                       return "erro desconhecido";
+	default:	                       return "unknown error";
 	}
 }
 
