@@ -13,7 +13,7 @@ enum class TokenType {
     LParen, RParen, LBrace, RBrace,
     Comma, Semicolon,
     Arrow,
-    Star, Minus,
+    Star, Minus, True, False,
 
     EndOfFile,
     Invalid

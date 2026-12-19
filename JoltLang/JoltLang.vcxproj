@@ -145,6 +145,7 @@
     <ClInclude Include="src\LangError\LangError.h" />
     <ClInclude Include="src\Lexer\lexer.h" />
     <ClInclude Include="src\Lexer\TokenTypes\tokens.h" />
+    <ClInclude Include="src\Parser\ast.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
